@@ -12,11 +12,7 @@ def test_result_score_section_follows_answer_and_answer_output():
         "function buildPages(model)", 1
     )[0]
 
-    answer_bar = renderer.index("d.append(answerBar);")
-    answer_output = renderer.index("d.append(outDiv);")
-    score_section = renderer.index("d.append(scoreSection);")
-
-    assert answer_bar < answer_output < score_section
+    assert "d.append(outDiv, answerBar, scoreSection);" in renderer
     assert "scoreSection.append(" in renderer
     assert "reasonEl" in renderer
 

@@ -757,7 +757,7 @@
       }
       if (r.note) {
         const noteEl = el('div', 'Note: ' + r.note, 'note');
-        d.append(noteEl);
+        scoreSection.append(noteEl);
       }
       const itemPrompts = Array.isArray(r.item_prompts) ? r.item_prompts : [];
       if (itemPrompts.length) {
@@ -796,7 +796,6 @@
         el('span', 'Generated answer', 'section-title'),
         copyAction('Copy answer', () => r.output || '')
       );
-      d.append(answerBar);
       const html = extractHtml(r.output);
       if (html) {
         const iframe = document.createElement('iframe');
@@ -825,8 +824,7 @@
         btnRow.append(openBtn, toggleBtn);
         d.append(btnRow, iframe);
       }
-      d.append(outDiv);
-      d.append(scoreSection);
+      d.append(outDiv, answerBar, scoreSection);
       const delBtn = el('button', 'Delete this run');
       delBtn.className = 'row';
       delBtn.style.marginLeft = '0';
@@ -923,7 +921,7 @@
       const pager = document.createElement('div');
       pager.id = 'detailPager';
       pager.className = 'row';
-      d.replaceChildren(header, el('label', 'Prompt'), promptDiv, pager, runsContainer);
+      d.replaceChildren(header, el('label', 'Prompt'), promptDiv, runsContainer, pager);
       detailContext = { model, taskId: task.id, promptText: task.prompt, header, promptDiv };
       // Start pager on the first run page of the clicked task, not page 0 of all tasks.
       const pages = buildPages(model);

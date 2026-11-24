@@ -141,3 +141,7 @@ Summarize today's benchmark changes and commit the pending worktree changes. Tod
 
 Mapped to tests/test_history_104_daily_summary_and_commit.py.
 
+Keep the score below the answer, and move the page navigation, note, and Generated answer/Copy answer controls next to the pass/fail information.
+
+Mapped to tests/test_history_105_detail_result_controls.py.
+

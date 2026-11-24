@@ -19,7 +19,7 @@ def test_html_preview_extracts_html_from_tolerant_fences_or_prefixed_documents()
     assert "src.slice(start.index).trim()" in HTML
 
 
-def test_per_run_pager_is_built_before_the_run_details():
+def test_per_run_pager_is_built_after_the_run_details():
     assert "const RUNS_PER_PAGE = 1;" in HTML
     assert "pager.append(prev, info, next);" in HTML
-    assert "pager, runsContainer" in HTML
+    assert "runsContainer, pager" in HTML
