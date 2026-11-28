@@ -21,6 +21,7 @@ import socket
 import threading
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -105,6 +106,23 @@ def _detect_repetition_loop(text):
             index -= period
         if repeats >= required:
             return True
+    return False
+
+
+def _is_connection_error(exc):
+    """Return True when ``exc`` means the model server cannot be reached.
+
+    Catches ``urllib.error.URLError`` (which wraps socket-level connection
+    refusals such as WinError 10061) as well as a bare ``ConnectionRefusedError``
+    and any wrapped ``reason`` that is a connection error.
+    """
+    if isinstance(exc, urllib.error.URLError):
+        return True
+    if isinstance(exc, ConnectionRefusedError):
+        return True
+    reason = getattr(exc, "reason", None)
+    if isinstance(reason, (ConnectionRefusedError, ConnectionError)):
+        return True
     return False
 
 
@@ -654,6 +672,11 @@ def run_benchmark(url, name, runs, temperature, max_tokens, timeout,
                                 "reason": partial_reason,
                             }
                 except Exception as e:  # server down, timeout, bad response...
+                    if _is_connection_error(e):
+                        # The model server is unreachable; abort the entire run
+                        # instead of recording a failing row for every remaining
+                        # task.
+                        return batch
                     output, passed, reason = f"[ERROR] {e}", False, "FAIL: " + str(e)
                 elapsed = round(time.perf_counter() - started, 3)
                 row = {
@@ -926,11 +949,14 @@ class Handler(BaseHTTPRequestHandler):
             data = payload
         else:
             data = json.dumps(payload).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", ctype + "; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except ConnectionError:
+            pass
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)

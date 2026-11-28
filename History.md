@@ -145,3 +145,11 @@ Keep the score below the answer, and move the page navigation, note, and Generat
 
 Mapped to tests/test_history_105_detail_result_controls.py.
 
+if FAIL: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it> then abort run
+
+Mapped to tests/test_history_106_abort_run_on_connection_error.py.
+
+When a client disconnects while an HTTP response is being written, treat it as a normal close rather than logging a server traceback.
+
+Mapped to tests/test_history_107_client_disconnect_logging.py.
+
